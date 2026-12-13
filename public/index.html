@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tambah Mahasiswa</title>
+  <style>
+    body { font-family: sans-serif; max-width: 520px; margin: 24px auto; padding: 0 16px; }
+    label { display: block; margin-top: 10px; }
+    input, textarea { width: 100%; padding: 8px; box-sizing: border-box; }
+    button { margin-top: 12px; padding: 8px 16px; cursor: pointer; }
+    #pesan { margin-top: 16px; padding: 10px; white-space: pre-line; }
+    .error { background: #fde2e2; color: #900; }
+    .info  { background: #e2f0fd; color: #035; }
+    .kosong { border: 2px solid #e69500; }
+  </style>
+</head>
+<body>
+  <h2>Tambah Mahasiswa</h2>
+
+  <label>Token akses <input id="token" type="password"></label>
+
+  <h3>1. Tulis data dengan bahasa bebas</h3>
+  <textarea id="teks" rows="4" maxlength="500"
+    placeholder="Contoh: Rina Putri, NIM 103022400010, anak informatika angkatan 2024, email rina@student.telkomuniversity.ac.id"></textarea>
+  <button id="btnAi" type="button">Buat Draf dengan AI</button>
+
+  <h3>2. Periksa draf, lalu simpan</h3>
+  <form id="form">
+    <label>NIM <input id="nim" required></label>
+    <label>Nama <input id="nama" required></label>
+    <label>Jurusan <input id="jurusan" required></label>
+    <label>Angkatan <input id="angkatan" type="number" min="2000" max="2100" required></label>
+    <label>Email <input id="email" type="email" required></label>
+    <button type="submit">Konfirmasi &amp; Simpan</button>
+  </form>
+
+  <div id="pesan"></div>
+
+  <script>
+    // Catatan: di file ini TIDAK ADA API key, AI dipanggil lewat backend
+    const FIELD = ['nim', 'nama', 'jurusan', 'angkatan', 'email'];
+    const el = (id) => document.getElementById(id);
+
+    function tampilPesan(teks, jenis) {
+      el('pesan').textContent = teks;
+      el('pesan').className = jenis;
+    }
+
+    async function kirim(url, body) {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + el('token').value,
+        },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error([].concat(data.message).join('\n'));
+      return data;
+    }
+
+    // Langkah 1: minta draf ke AI (belum menyimpan apa pun)
+    el('btnAi').addEventListener('click', async () => {
+      el('btnAi').disabled = true;
+      tampilPesan('Memproses...', 'info');
+      try {
+        const hasil = await kirim('/ai/extract-student', { teks: el('teks').value });
+        FIELD.forEach((f) => {
+          el(f).value = hasil.draf[f] ?? '';
+          el(f).classList.toggle('kosong', hasil.perluDiisi.includes(f));
+        });
+        tampilPesan(
+          'Draf dibuat, BELUM disimpan. Periksa dulu lalu klik Konfirmasi & Simpan.' +
+          (hasil.perluDiisi.length ? '\nIsi manual: ' + hasil.perluDiisi.join(', ') : ''),
+          'info'
+        );
+      } catch (err) {
+        tampilPesan('Gagal: ' + err.message, 'error');
+      } finally {
+        el('btnAi').disabled = false;
+      }
+    });
+
+    // Langkah 2: user sendiri yang menekan simpan
+    el('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const body = {};
+      FIELD.forEach((f) => (body[f] = el(f).value));
+      try {
+        const hasil = await kirim('/students', body);
+        tampilPesan(hasil.message + ' (id ' + hasil.data.id + ')', 'info');
+        el('form').reset();
+        FIELD.forEach((f) => el(f).classList.remove('kosong'));
+      } catch (err) {
+        tampilPesan('Gagal: ' + err.message, 'error');
+      }
+    });
+  </script>
+</body>
+</html>
