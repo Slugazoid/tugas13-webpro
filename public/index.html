@@ -37,6 +37,8 @@
 
   <div id="pesan"></div>
 
+  <!-- config.js berisi alamat backend -->
+  <script src="config.js"></script>
   <script>
     // Catatan: di file ini TIDAK ADA API key, AI dipanggil lewat backend
     const FIELD = ['nim', 'nama', 'jurusan', 'angkatan', 'email'];
@@ -47,8 +49,11 @@
       el('pesan').className = jenis;
     }
 
-    async function kirim(url, body) {
-      const res = await fetch(url, {
+    // alamat backend ('' artinya satu domain dengan halaman ini)
+    const API_URL = (window.API_URL || '').replace(/\/$/, '');
+
+    async function kirim(path, body) {
+      const res = await fetch(API_URL + path, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

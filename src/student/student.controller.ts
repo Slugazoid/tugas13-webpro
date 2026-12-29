@@ -8,7 +8,9 @@ import {
   Patch,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
+import { AuthGuard } from '../auth/auth.guard';
 import { StudentService } from './student.service';
 import { CreateStudentDto } from './dto/create-student.dto';
 import { UpdateStudentDto } from './dto/update-student.dto';
@@ -34,16 +36,19 @@ export class StudentController {
   }
 
   @Post()
+  @UseGuards(AuthGuard) // mengubah data wajib pakai token
   create(@Body() dto: CreateStudentDto) {
     return this.studentService.create(dto);
   }
 
   @Patch(':id')
+  @UseGuards(AuthGuard) // mengubah data wajib pakai token
   update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateStudentDto) {
     return this.studentService.update(id, dto);
   }
 
   @Delete(':id')
+  @UseGuards(AuthGuard) // mengubah data wajib pakai token
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.studentService.remove(id);
   }

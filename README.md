@@ -45,3 +45,17 @@ Browser: form terisi -> user cek -> klik "Konfirmasi & Simpan" -> POST /students
 ```json
 { "teks": "Rina Putri, NIM 103022400010, informatika angkatan 2024, rina@mail.com" }
 ```
+
+---
+
+## Tugas 14: Deployment
+
+| Bagian | Layanan | Pengaturan |
+|---|---|---|
+| Database | Neon (PostgreSQL) | `DATABASE_URL` (pooled), `DIRECT_URL` (direct) |
+| Backend | Render | Build: `npm ci --include=dev && npx prisma generate && npm run build`, Start: `npm run start:render` |
+| Frontend | Vercel | Root Directory: `public`, env `API_URL` = alamat backend |
+
+Env backend: `DATABASE_URL`, `DIRECT_URL`, `GROQ_API_KEY`, `GROQ_MODEL`, `APP_TOKEN`, `FRONTEND_URL`.
+
+Endpoint `POST`, `PATCH`, `DELETE /students` wajib header `Authorization: Bearer <APP_TOKEN>`.
