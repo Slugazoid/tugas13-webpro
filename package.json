@@ -4,6 +4,7 @@
   "description": "REST API Student (CRUD) dengan NestJS + Prisma + PostgreSQL",
   "private": true,
   "scripts": {
+    "vercel-build": "prisma generate && prisma migrate deploy",
     "build": "nest build",
     "start": "nest start",
     "start:dev": "nest start --watch",
